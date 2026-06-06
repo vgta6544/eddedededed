@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace Product Tracker</title>
+    <!-- Tailwind CSS for modern layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for standard system icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#09090b',         // Pure dark base
+                        darkCard: '#18181b',       // Darker card/modal base
+                        darkBorder: '#27272a',     // Subtle border line color
+                        accentViolet: '#b4a2f8',   // Purple/Violet accent
+                        accentVioletHover: '#907ef0',
+                        textMuted: '#a1a1aa'       // Grayed text
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-darkBg text-white min-h-screen font-sans flex flex-col justify-between overflow-x-hidden select-none">
+
+    <!-- AUTHENTICATION SCREEN -->
+    <div id="auth-screen" class="flex flex-col flex-1 items-center justify-center px-6 py-12">
+        <div class="w-full max-w-md bg-darkCard p-8 rounded-2xl border border-darkBorder shadow-2xl">
+            
+            <!-- Tab Selection Headers -->
+            <div class="flex border-b border-darkBorder mb-6">
+                <button onclick="switchAuthTab('signup')" id="tab-signup" class="flex-1 pb-3 text-sm font-semibold border-b-2 border-accentViolet text-white transition-all">
+                    Create Account
+                </button>
+                <button onclick="switchAuthTab('login')" id="tab-login" class="flex-1 pb-3 text-sm font-semibold border-b-2 border-transparent text-textMuted hover:text-white transition-all">
+                    Log In
+                </button>
+            </div>
+
+            <!-- SIGN UP FORM -->
+            <div id="signup-container">
+                <div class="text-center mb-6">
+                    <div class="w-14 h-14 bg-accentViolet/10 text-accentViolet rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-user-plus text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold tracking-tight text-white">Create New Workspace</h2>
+                    <p class="text-xs text-textMuted mt-1">Set up your username and password</p>
+                </div>
+
+                <form onsubmit="handleSignUp(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-2">Choose Username</label>
+                        <input type="text" id="signup-username" required placeholder="e.g., VGTA6544"
+                            class="w-full bg-darkBg border border-darkBorder rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-accentViolet text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-2">Create Password</label>
+                        <input type="password" id="signup-password" required placeholder="Enter password"
+                            class="w-full bg-darkBg border border-darkBorder rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-accentViolet text-white">
+                    </div>
+                    <button type="submit" 
+                        class="w-full bg-accentViolet hover:bg-accentVioletHover text-darkBg font-bold py-3 px-4 rounded-xl text-sm transition-all shadow-lg mt-2">
+                        Create Account & Enter
+                    </button>
+                </form>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <div id="login-container" class="hidden">
+                <div class="text-center mb-6">
+                    <div class="w-14 h-14 bg-accentViolet/10 text-accentViolet rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-lock text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold tracking-tight text-white">Welcome Back</h2>
+                    <p class="text-xs text-textMuted mt-1">Enter your registered workspace credentials</p>
+                </div>
+
+                <form onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-2">Username</label>
+                        <input type="text" id="login-username" required placeholder="Enter username"
+                            class="w-full bg-darkBg border border-darkBorder rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-accentViolet text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-2">Password</label>
+                        <input type="password" id="login-password" required placeholder="Enter password"
+                            class="w-full bg-darkBg border border-darkBorder rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-accentViolet text-white">
+                    </div>
+                    <button type="submit" 
+                        class="w-full bg-accentViolet hover:bg-accentVioletHover text-darkBg font-bold py-3 px-4 rounded-xl text-sm transition-all shadow-lg mt-2">
+                        Log In
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app-container" class="hidden flex-1 flex flex-col max-w-lg mx-auto w-full relative pb-28">
+        
+        <!-- HEADER (Shared across all tabs) -->
+        <header class="flex items-center justify-between px-6 pt-6 pb-4">
+            <div>
+                <h1 id="user-welcome" class="text-xl font-bold tracking-tight">Hello, VGTA6544!</h1>
+                <p id="workspace-type-label" class="text-xs text-textMuted mt-0.5">Regular Account Workspace</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="clearAllData()" class="w-10 h-10 bg-darkCard rounded-full border border-darkBorder flex items-center justify-center hover:bg-zinc-800 transition-all text-sm text-textMuted" title="Reset Workspace Items">
+                    <i class="fa-solid fa-arrow-rotate-right"></i>
+                </button>
+                <button onclick="handleLogOut()" class="w-10 h-10 bg-darkCard rounded-full border border-darkBorder flex items-center justify-center hover:bg-zinc-800 transition-all text-sm text-red-400" title="Sign Out">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- VIEW 1: WORKSPACE TAB -->
+        <div id="view-workspace" class="flex-1 flex flex-col">
+            <!-- Search Bar -->
+            <div class="px-6 mb-6">
+                <div class="relative">
+                    <input type="text" id="search-input" oninput="handleSearch()" placeholder="Search your dashboard"
+                        class="w-full bg-darkCard border border-darkBorder rounded-2xl py-3.5 pl-11 pr-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-accentViolet placeholder-textMuted">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-4 text-textMuted text-sm"></i>
+                </div>
+            </div>
+
+            <!-- Metric Cards -->
+            <div class="grid grid-cols-3 gap-3 px-6 mb-8">
+                <!-- High Priority -->
+                <div class="bg-darkCard border border-darkBorder rounded-2xl p-4 text-center">
+                    <div class="flex items-center justify-center gap-1.5 mb-1">
+                        <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                        <span class="text-xs text-textMuted font-medium">High</span>
+                    </div>
+                    <h3 id="count-high" class="text-2xl font-bold">0</h3>
+                </div>
+                <!-- Medium Priority -->
+                <div class="bg-darkCard border border-darkBorder rounded-2xl p-4 text-center">
+                    <div class="flex items-center justify-center gap-1.5 mb-1">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span class="text-xs text-textMuted font-medium">Medium</span>
+                    </div>
+                    <h3 id="count-medium" class="text-2xl font-bold">0</h3>
+                </div>
+                <!-- Low Priority -->
+                <div class="bg-darkCard border border-darkBorder rounded-2xl p-4 text-center">
+                    <div class="flex items-center justify-center gap-1.5 mb-1">
+                        <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                        <span class="text-xs text-textMuted font-medium">Low</span>
+                    </div>
+                    <h3 id="count-low" class="text-2xl font-bold">0</h3>
+                </div>
+            </div>
+
+            <!-- Content Area: List View OR Empty State -->
+            <div class="flex-1 px-6">
+                <!-- Dynamic Product List Container -->
+                <div id="product-list" class="space-y-4 hidden pb-6">
+                    <!-- Products dynamically rendered here -->
+                </div>
+
+                <!-- Empty State Illustration -->
+                <div id="empty-state" class="flex flex-col items-center justify-center py-12 text-center">
+                    <!-- Custom SVG Palm Tree Island -->
+                    <svg class="w-32 h-32 mb-4" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <ellipse cx="60" cy="95" rx="40" ry="12" fill="#2563eb" fill-opacity="0.3"/>
+                        <path d="M35 90 C 45 80, 75 80, 85 90 C 75 100, 45 100, 35 90 Z" fill="#eab308"/>
+                        <path d="M60 85 Q 52 55, 62 30" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Leaves -->
+                        <path d="M62 30 Q 75 25, 85 32" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M62 30 Q 50 20, 40 25" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M62 30 Q 70 40, 76 50" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M62 30 Q 52 40, 44 48" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M62 30 Q 62 15, 62 8" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="56" cy="34" r="3" fill="#78350f"/>
+                        <circle cx="64" cy="32" r="2.5" fill="#78350f"/>
+                    </svg>
+                    <h4 class="text-base font-bold text-white mb-1">No items matched research</h4>
+                    <p class="text-xs text-textMuted max-w-xs leading-relaxed">
+                        Create tasks or update your active searches to sync views.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Floating Action Button (FAB) -->
+            <button onclick="openModal()" 
+                class="fixed bottom-24 right-6 md:absolute md:bottom-24 w-14 h-14 bg-[#d8b4fe] hover:bg-[#c084fc] text-darkBg rounded-full flex items-center justify-center shadow-lg transition-all transform hover:scale-105 z-40">
+                <i class="fa-solid fa-plus text-xl"></i>
+            </button>
+        </div>
+
+        <!-- VIEW 2: ALERTS TAB -->
+        <div id="view-alerts" class="hidden flex-1 px-6 flex flex-col">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-lg font-bold">System Alerts</h2>
+                <button onclick="clearAllAlerts()" class="text-xs text-accentViolet hover:underline">Clear All</button>
+            </div>
+            
+            <div id="alerts-list" class="space-y-3 flex-1 overflow-y-auto pb-6">
+                <!-- Alerts are dynamically injected here -->
+            </div>
+        </div>
+
+        <!-- VIEW 3: PROFILE & ACHIEVEMENTS TAB -->
+        <div id="view-profile" class="hidden flex-1 px-6 space-y-6">
+            <!-- User Information Card -->
+            <div class="bg-darkCard border border-darkBorder rounded-2xl p-6 flex items-center gap-4">
+                <div class="w-16 h-16 bg-accentViolet text-darkBg rounded-full flex items-center justify-center text-2xl font-bold" id="profile-avatar">
+                    V
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold" id="profile-username">VGTA6544</h2>
+                    <p class="text-xs text-textMuted">Operational Manager</p>
+                    <p class="text-[10px] text-accentViolet mt-1 font-mono uppercase tracking-wider">Access: Verified</p>
+                </div>
+            </div>
+
+            <!-- Statistics Grid -->
+            <div>
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-textMuted mb-3">Workspace Performance</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-darkCard border border-darkBorder rounded-2xl p-4">
+                        <span class="text-xs text-textMuted block">Total Caches</span>
+                        <span id="stats-total-items" class="text-xl font-bold mt-1 block">0</span>
+                    </div>
+                    <div class="bg-darkCard border border-darkBorder rounded-2xl p-4">
+                        <span class="text-xs text-textMuted block">Total Sold</span>
+                        <span id="stats-total-sold" class="text-xl font-bold mt-1 block">0 units</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievement Section -->
+            <div>
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-textMuted mb-3">Achievements unlocked</h3>
+                <div class="space-y-3" id="achievements-container">
+                    <!-- Achievement Cards dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 4: PREFERENCES TAB -->
+        <div id="view-preferences" class="hidden flex-1 px-6 space-y-6">
+            <h2 class="text-lg font-bold mb-2">Workspace Preferences</h2>
+            
+            <div class="bg-darkCard border border-darkBorder rounded-2xl p-6 space-y-4">
+                <!-- Change Display Name -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-2">Display Name</label>
+                    <input type="text" id="pref-display-name" oninput="savePreferences()"
+                        class="w-full bg-darkBg border border-darkBorder rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accentViolet text-white">
+                </div>
+
+                <!-- Currency Selection -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-2">Workspace Currency</label>
+                    <select id="pref-currency" onchange="savePreferences(); renderList();"
+                        class="w-full bg-darkBg border border-darkBorder rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accentViolet text-white">
+                        <option value="$">US Dollar ($)</option>
+                        <option value="€">Euro (€)</option>
+                        <option value="£">British Pound (£)</option>
+                        <option value="₨">Pakistani Rupee (₨)</option>
+                    </select>
+                </div>
+
+                <!-- Low Stock Threshold Warning -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-2">Low Stock Alert Threshold (Pieces)</label>
+                    <input type="number" id="pref-threshold" min="1" max="100" oninput="savePreferences()"
+                        class="w-full bg-darkBg border border-darkBorder rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accentViolet text-white">
+                </div>
+            </div>
+
+            <div class="bg-darkCard border border-darkBorder rounded-2xl p-6 flex items-center justify-between">
+                <div>
+                    <h4 class="text-sm font-semibold">Enable System Logs</h4>
+                    <p class="text-xs text-textMuted">Keep record of cache modifications</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" checked class="sr-only peer">
+                    <div class="w-11 h-6 bg-zinc-800 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-accentViolet"></div>
+                </label>
+            </div>
+        </div>
+
+        <!-- DYNAMIC BOTTOM NAVIGATION BAR -->
+        <footer class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-darkBg border-t border-darkBorder px-6 py-3 flex items-center justify-between z-40">
+            <!-- Workspace Button -->
+            <button onclick="switchTab('workspace')" id="nav-workspace" class="flex flex-col items-center justify-center py-1 px-4 rounded-xl bg-zinc-800 text-white transition-all">
+                <i class="fa-solid fa-table-cells-large text-sm"></i>
+                <span class="text-[10px] font-bold mt-1">Workspace</span>
+            </button>
+            <!-- Alerts Button with Badge -->
+            <button onclick="switchTab('alerts')" id="nav-alerts" class="flex flex-col items-center justify-center py-1 px-4 rounded-xl text-textMuted hover:text-white relative transition-all">
+                <i class="fa-solid fa-bell text-sm"></i>
+                <span class="text-[10px] font-medium mt-1">Alerts</span>
+                <span id="alerts-badge" class="absolute top-0.5 right-4 bg-red-500 text-white text-[8px] font-bold px-1.5 rounded-full min-w-[12px] h-[12px] flex items-center justify-center hidden">0</span>
+            </button>
+            <!-- Profile Button -->
+            <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center justify-center py-1 px-4 rounded-xl text-textMuted hover:text-white transition-all">
+                <i class="fa-solid fa-circle-user text-sm"></i>
+                <span class="text-[10px] font-medium mt-1">Profile</span>
+            </button>
+            <!-- Preferences Button -->
+            <button onclick="switchTab('preferences')" id="nav-preferences" class="flex flex-col items-center justify-center py-1 px-4 rounded-xl text-textMuted hover:text-white transition-all">
+                <i class="fa-solid fa-sliders text-sm"></i>
+                <span class="text-[10px] font-medium mt-1">Preferences</span>
+            </button>
+        </footer>
+    </div>
+
+    <!-- ADD WORKSPACE ITEM SHEET / OVERLAY -->
+    <div id="modal-overlay" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-end justify-center z-50 transition-opacity">
+        <div class="bg-darkCard border-t border-x border-darkBorder rounded-t-[32px] w-full max-w-lg p-6 space-y-5 shadow-2xl pb-10 max-h-[90vh] overflow-y-auto">
+            
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold tracking-tight text-white">Create Workspace Item</h3>
+                <button onclick="closeModal()" class="text-textMuted hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="item-form" onsubmit="handleItemInsert(event)" class="space-y-4">
+                <!-- Task / Activity Name -->
+                <div>
+                    <input type="text" id="item-name" required placeholder="Task / Activity Name"
+                        class="w-full bg-zinc-900 border border-darkBorder rounded-xl px-4 py-3 text-sm text-white placeholder-textMuted focus:outline-none focus:ring-1 focus:ring-accentViolet">
+                </div>
+
+                <!-- Detailed Information -->
+                <div>
+                    <textarea id="item-details" required placeholder="Detailed information" rows="3"
+                        class="w-full bg-zinc-900 border border-darkBorder rounded-xl px-4 py-3 text-sm text-white placeholder-textMuted focus:outline-none focus:ring-1 focus:ring-accentViolet resize-none"></textarea>
+                </div>
+
+                <!-- Quantity & Price of Each Item -->
+                <div>
+                    <input type="text" id="item-rate" required placeholder="Quantity & Price of each item"
+                        class="w-full bg-zinc-900 border border-darkBorder rounded-xl px-4 py-3 text-sm text-white placeholder-textMuted focus:outline-none focus:ring-1 focus:ring-accentViolet">
+                </div>
+
+                <!-- Side-by-Side Dual Inputs -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <input type="number" id="item-stock" required min="1" placeholder="Items to Sell"
+                            class="w-full bg-zinc-900 border border-darkBorder rounded-xl px-4 py-3 text-sm text-white placeholder-textMuted focus:outline-none focus:ring-1 focus:ring-accentViolet">
+                    </div>
+                    <div>
+                        <input type="number" id="item-sold" required min="0" placeholder="Items Sold"
+                            class="w-full bg-zinc-900 border border-darkBorder rounded-xl px-4 py-3 text-sm text-white placeholder-textMuted focus:outline-none focus:ring-1 focus:ring-accentViolet">
+                    </div>
+                </div>
+
+                <!-- Category Association -->
+                <div>
+                    <label class="block text-xs font-semibold tracking-wider text-textMuted mb-2">Category Association</label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="setCategory('Tech')" id="cat-Tech"
+                            class="category-pill border border-darkBorder px-4 py-1.5 rounded-full text-xs font-medium text-textMuted hover:text-white hover:border-zinc-500 transition-all">
+                            Tech
+                        </button>
+                        <button type="button" onclick="setCategory('Finance')" id="cat-Finance"
+                            class="category-pill border border-darkBorder px-4 py-1.5 rounded-full text-xs font-medium text-textMuted hover:text-white hover:border-zinc-500 transition-all">
+                            Finance
+                        </button>
+                        <button type="button" onclick="setCategory('Marketing')" id="cat-Marketing"
+                            class="category-pill border border-darkBorder px-4 py-1.5 rounded-full text-xs font-medium text-textMuted hover:text-white hover:border-zinc-500 transition-all">
+                            Marketing
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Priority Rank -->
+                <div>
+                    <label class="block text-xs font-semibold tracking-wider text-textMuted mb-2">Priority Rank</label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="setPriority('High')" id="prio-High"
+                            class="priority-pill border border-darkBorder px-5 py-2 rounded-xl text-xs font-semibold text-textMuted hover:text-white hover:border-zinc-500 transition-all">
+                            High
+                        </button>
+                        <button type="button" onclick="setPriority('Medium')" id="prio-Medium"
+                            class="priority-pill border border-darkBorder px-5 py-2 rounded-xl text-xs font-semibold text-textMuted hover:text-white hover:border-zinc-500 transition-all">
+                            Medium
+                        </button>
+                        <button type="button" onclick="setPriority('Low')" id="prio-Low"
+                            class="priority-pill border border-darkBorder px-5 py-2 rounded-xl text-xs font-semibold text-textMuted hover:text-white hover:border-zinc-500 transition-all">
+                            Low
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Row -->
+                <div class="pt-4 flex items-center justify-between">
+                    <button type="button" onclick="closeModal()" 
+                        class="text-accentViolet hover:text-white text-sm font-semibold transition-all px-4 py-2">
+                        Cancel
+                    </button>
+                    <button type="submit" 
+                        class="bg-zinc-800 border border-darkBorder text-textMuted hover:text-white font-semibold py-2.5 px-6 rounded-2xl text-sm transition-all shadow-md">
+                        Insert Cache
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // System States
+        let workspaceItems = [];
+        let systemAlerts = [];
+        let selectedCategory = '';
+        let selectedPriority = '';
+        let activeTab = 'workspace';
+
+        // Custom Preferences
+        let preferences = {
+            displayName: "VGTA6544",
+            currency: "$",
+            threshold: 5
+        };
+
+        window.onload = function() {
+            // Restore local data
+            const savedItems = localStorage.getItem("zia_workspace_data");
+            if (savedItems) {
+                try { workspaceItems = JSON.parse(savedItems); } catch(e) { workspaceItems = []; }
+            }
+            
+            const savedAlerts = localStorage.getItem("zia_system_alerts");
+            if (savedAlerts) {
+                try { systemAlerts = JSON.parse(savedAlerts); } catch(e) { systemAlerts = []; }
+            } else {
+                // Prepopulate system initialize notification if none exist
+                systemAlerts = [
+                    { id: '1', title: 'System initialized', desc: 'Secure operational terminal accessed successfully.', unread: true }
+                ];
+                saveAlerts();
+            }
+
+            const savedPrefs = localStorage.getItem("zia_preferences");
+            if (savedPrefs) {
+                try { preferences = JSON.parse(savedPrefs); } catch(e) {}
+            }
+
+            const loggedIn = localStorage.getItem("zia_logged_in");
+            if (loggedIn === "true") {
+                showDashboard();
+            }
+        };
+
+        // Authentication Methods
+        function switchAuthTab(tab) {
+            const signupTab = document.getElementById("tab-signup");
+            const loginTab = document.getElementById("tab-login");
+            const signupContainer = document.getElementById("signup-container");
+            const loginContainer = document.getElementById("login-container");
+
+            if (tab === 'signup') {
+                signupTab.classList.add("border-accentViolet", "text-white");
+                signupTab.classList.remove("border-transparent", "text-textMuted");
+                loginTab.classList.add("border-transparent", "text-textMuted");
+                loginTab.classList.remove("border-accentViolet", "text-white");
+                signupContainer.classList.remove("hidden");
+                loginContainer.classList.add("hidden");
+            } else {
+                loginTab.classList.add("border-accentViolet", "text-white");
+                loginTab.classList.remove("border-transparent", "text-textMuted");
+                signupTab.classList.add("border-transparent", "text-textMuted");
+                signupTab.classList.remove("border-accentViolet", "text-white");
+                loginContainer.classList.remove("hidden");
+                signupContainer.classList.add("hidden");
+            }
+        }
+
+        function handleSignUp(event) {
+            event.preventDefault();
+            const username = document.getElementById("signup-username").value.trim();
+            const password = document.getElementById("signup-password").value;
+
+            if (username && password) {
+                localStorage.setItem("zia_user_username", username);
+                localStorage.setItem("zia_user_password", password);
+                localStorage.setItem("zia_logged_in", "true");
+                localStorage.setItem("zia_username", username);
+
+                preferences.displayName = username;
+                savePreferences();
+                
+                pushNotification('Security Profile Created', `User registration verified for terminal designation ${username}.`);
+                showDashboard();
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById("login-username").value.trim();
+            const password = document.getElementById("login-password").value;
+
+            const registeredUser = localStorage.getItem("zia_user_username");
+            const registeredPass = localStorage.getItem("zia_user_password");
+
+            if (registeredUser && registeredPass) {
+                if (username === registeredUser && password === registeredPass) {
+                    localStorage.setItem("zia_logged_in", "true");
+                    localStorage.setItem("zia_username", username);
+                    showDashboard();
+                } else {
+                    alert("Invalid username or password. Please try again.");
+                }
+            } else {
+                alert("No account registered on this device. Please use 'Create Account' first.");
+                switchAuthTab('signup');
+            }
+        }
+
+        function handleLogOut() {
+            localStorage.removeItem("zia_logged_in");
+            localStorage.removeItem("zia_username");
+            document.getElementById("app-container").classList.add("hidden");
+            document.getElementById("auth-screen").classList.remove("hidden");
+            switchAuthTab('signup');
+        }
+
+        // Navigation Controller
+        function switchTab(tab) {
+            activeTab = tab;
+            
+            // Hide all views
+            document.getElementById("view-workspace").classList.add("hidden");
+            document.getElementById("view-alerts").classList.add("hidden");
+            document.getElementById("view-profile").classList.add("hidden");
+            document.getElementById("view-preferences").classList.add("hidden");
+            
+            // Show destination view
+            document.getElementById(`view-${tab}`).classList.remove("hidden");
+
+            // Reset navigation tab selection design elements
+            document.querySelectorAll("footer button").forEach(btn => {
+                btn.classList.remove("bg-zinc-800", "text-white");
+                btn.classList.add("text-textMuted");
+                const span = btn.querySelector("span");
+                if (span) span.classList.remove("font-bold");
+            });
+
+            const activeBtn = document.getElementById(`nav-${tab}`);
+            activeBtn.classList.add("bg-zinc-800", "text-white");
+            activeBtn.classList.remove("text-textMuted");
+            const span = activeBtn.querySelector("span");
+            if (span) span.classList.add("font-bold");
+
+            if (tab === 'alerts') {
+                markAllAlertsAsRead();
+            } else if (tab === 'profile') {
+                renderProfile();
+            } else if (tab === 'preferences') {
+                loadPreferencesFields();
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById("auth-screen").classList.add("hidden");
+            document.getElementById("app-container").classList.remove("hidden");
+            
+            const savedUser = localStorage.getItem("zia_username") || "VGTA6544";
+            document.getElementById("user-welcome").innerText = `Hello, ${savedUser}!`;
+            
+            updateMetrics();
+            renderList();
+            renderAlertsBadge();
+        }
+
+        function handleSearch() {
+            renderList();
+        }
+
+        // Custom Preferences Managers
+        function loadPreferencesFields() {
+            document.getElementById("pref-display-name").value = preferences.displayName;
+            document.getElementById("pref-currency").value = preferences.currency;
+            document.getElementById("pref-threshold").value = preferences.threshold;
+        }
+
+        function savePreferences() {
+            const dispName = document.getElementById("pref-display-name").value.trim();
+            const curr = document.getElementById("pref-currency").value;
+            const thresh = parseInt(document.getElementById("pref-threshold").value);
+
+            if (dispName) preferences.displayName = dispName;
+            preferences.currency = curr;
+            if (!isNaN(thresh) && thresh > 0) preferences.threshold = thresh;
+
+            localStorage.setItem("zia_preferences", JSON.stringify(preferences));
+            document.getElementById("user-welcome").innerText = `Hello, ${preferences.displayName}!`;
+        }
+
+        // Priority pill toggle logic
+        function setPriority(priority) {
+            selectedPriority = priority;
+            document.querySelectorAll(".priority-pill").forEach(el => {
+                el.classList.remove("bg-zinc-700", "border-accentViolet", "text-white");
+                el.classList.add("text-textMuted", "border-darkBorder");
+            });
+            const activePill = document.getElementById(`prio-${priority}`);
+            if (activePill) {
+                activePill.classList.remove("text-textMuted", "border-darkBorder");
+                activePill.classList.add("bg-zinc-700", "border-accentViolet", "text-white");
+            }
+        }
+
+        // Category pill toggle logic
+        function setCategory(category) {
+            selectedCategory = category;
+            document.querySelectorAll(".category-pill").forEach(el => {
+                el.classList.remove("bg-zinc-700", "border-accentViolet", "text-white");
+                el.classList.add("text-textMuted", "border-darkBorder");
+            });
+            const activePill = document.getElementById(`cat-${category}`);
+            if (activePill) {
+                activePill.classList.remove("text-textMuted", "border-darkBorder");
+                activePill.classList.add("bg-zinc-700", "border-accentViolet", "text-white");
+            }
+        }
+
+        // Notification Managers
+        function pushNotification(title, desc) {
+            const newAlert = {
+                id: Date.now().toString(),
+                title: title,
+                desc: desc,
+                unread: true
+            };
+            systemAlerts.unshift(newAlert);
+            saveAlerts();
+            renderAlertsBadge();
+        }
+
+        function saveAlerts() {
+            localStorage.setItem("zia_system_alerts", JSON.stringify(systemAlerts));
+        }
+
+        function renderAlertsBadge() {
+            const badge = document.getElementById("alerts-badge");
+            const unreadCount = systemAlerts.filter(a => a.unread).length;
+            if (unreadCount > 0) {
+                badge.innerText = unreadCount;
+                badge.classList.remove("hidden");
+            } else {
+                badge.classList.add("hidden");
+            }
+        }
+
+        function renderAlerts() {
+            const container = document.getElementById("alerts-list");
+            container.innerHTML = "";
+
+            if (systemAlerts.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-textMuted">
+                        <i class="fa-solid fa-bell-slash text-4xl mb-3 block"></i>
+                        No alerts logged.
+                    </div>`;
+                return;
+            }
+
+            systemAlerts.forEach(alert => {
+                const item = document.createElement("div");
+                item.className = `p-4 rounded-2xl border ${alert.unread ? 'border-accentViolet/30 bg-accentViolet/5' : 'border-darkBorder bg-darkCard'} space-y-1 relative transition-all`;
+                item.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <h4 class="font-bold text-sm text-white ${alert.unread ? 'pr-4' : ''}">${escapeHtml(alert.title)}</h4>
+                        <button onclick="deleteAlert('${alert.id}')" class="text-textMuted hover:text-red-400 p-1">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-textMuted leading-relaxed pr-6">${escapeHtml(alert.desc)}</p>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function markAllAlertsAsRead() {
+            systemAlerts.forEach(a => a.unread = false);
+            saveAlerts();
+            renderAlertsBadge();
+            renderAlerts();
+        }
+
+        function clearAllAlerts() {
+            systemAlerts = [];
+            saveAlerts();
+            renderAlertsBadge();
+            renderAlerts();
+        }
+
+        function deleteAlert(id) {
+            systemAlerts = systemAlerts.filter(a => a.id !== id);
+            saveAlerts();
+            renderAlertsBadge();
+            renderAlerts();
+        }
+
+        // Profile & Achievements Renderers
+        function renderProfile() {
+            const totalItems = workspaceItems.length;
+            const totalSold = workspaceItems.reduce((acc, item) => acc + item.sold, 0);
+
+            document.getElementById("profile-username").innerText = preferences.displayName;
+            document.getElementById("profile-avatar").innerText = preferences.displayName.substring(0, 1).toUpperCase();
+            document.getElementById("stats-total-items").innerText = totalItems;
+            document.getElementById("stats-total-sold").innerText = `${totalSold} units`;
+
+            const container = document.getElementById("achievements-container");
+            container.innerHTML = "";
+
+            // Dynamic Achievements Evaluator logic
+            const achievementsList = [
+                {
+                    title: "First Cache Registered",
+                    desc: "Register your first product within this operational terminal.",
+                    icon: "fa-solid fa-seedling",
+                    unlocked: totalItems > 0
+                },
+                {
+                    title: "Master Liquidator",
+                    desc: "Successfully sell out all stock of at least one product.",
+                    icon: "fa-solid fa-fire-flame-curved",
+                    unlocked: workspaceItems.some(i => i.stock - i.sold === 0 && i.stock > 0)
+                },
+                {
+                    title: "High Net Value",
+                    desc: "Accumulate more than 50 total units sold within this workspace session.",
+                    icon: "fa-solid fa-gem",
+                    unlocked: totalSold >= 50
+                }
+            ];
+
+            achievementsList.forEach(ach => {
+                const card = document.createElement("div");
+                card.className = `p-4 rounded-2xl border flex items-center gap-4 transition-all ${ach.unlocked ? 'border-accentViolet/40 bg-accentViolet/5' : 'border-darkBorder bg-darkCard opacity-40'}`;
+                card.innerHTML = `
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center text-lg ${ach.unlocked ? 'bg-accentViolet/25 text-accentViolet' : 'bg-zinc-800 text-zinc-500'}">
+                        <i class="${ach.icon}"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm text-white">${ach.title}</h4>
+                        <p class="text-xs text-textMuted mt-0.5">${ach.desc}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Workspace Database Operations
+        function saveWorkspaceData() {
+            localStorage.setItem("zia_workspace_data", JSON.stringify(workspaceItems));
+        }
+
+        function updateMetrics() {
+            const highCount = workspaceItems.filter(item => item.priority === 'High').length;
+            const mediumCount = workspaceItems.filter(item => item.priority === 'Medium').length;
+            const lowCount = workspaceItems.filter(item => item.priority === 'Low').length;
+
+            document.getElementById("count-high").innerText = highCount;
+            document.getElementById("count-medium").innerText = mediumCount;
+            document.getElementById("count-low").innerText = lowCount;
+        }
+
+        function renderList() {
+            const listContainer = document.getElementById("product-list");
+            const emptyState = document.getElementById("empty-state");
+            const searchQuery = document.getElementById("search-input").value.toLowerCase();
+
+            listContainer.innerHTML = "";
+            const filtered = workspaceItems.filter(item => 
+                item.name.toLowerCase().includes(searchQuery) || 
+                item.details.toLowerCase().includes(searchQuery)
+            );
+
+            if (filtered.length === 0) {
+                listContainer.classList.add("hidden");
+                emptyState.classList.remove("hidden");
+            } else {
+                emptyState.classList.add("hidden");
+                listContainer.classList.remove("hidden");
+
+                filtered.forEach(item => {
+                    const remaining = item.stock - item.sold;
+                    
+                    let dotColor = "bg-green-500";
+                    if (item.priority === 'High') dotColor = "bg-red-500";
+                    else if (item.priority === 'Medium') dotColor = "bg-amber-500";
+
+                    const card = document.createElement("div");
+                    card.className = "bg-darkCard border border-darkBorder rounded-2xl p-5 space-y-3 relative hover:border-zinc-700 transition-all";
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full ${dotColor}"></span>
+                                    <h4 class="font-bold text-base text-white">${escapeHtml(item.name)}</h4>
+                                </div>
+                                <p class="text-xs text-textMuted leading-relaxed pr-8">${escapeHtml(item.details)}</p>
+                            </div>
+                            <button onclick="deleteItem('${item.id}')" class="text-textMuted hover:text-red-400 p-1.5 transition-colors absolute top-4 right-4">
+                                <i class="fa-solid fa-trash-can text-sm"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                            <span class="bg-zinc-800 text-zinc-300 px-3 py-1 rounded-full border border-darkBorder font-medium">Rate: ${preferences.currency}${escapeHtml(item.rate)}</span>
+                            <span class="bg-zinc-800 text-zinc-300 px-3 py-1 rounded-full border border-darkBorder font-medium">Remaining: ${remaining} pc</span>
+                            <span class="bg-zinc-800 text-zinc-300 px-3 py-1 rounded-full border border-darkBorder font-medium">Sold: ${item.sold} pc</span>
+                        </div>
+
+                        <div class="pt-2 flex items-center justify-between border-t border-darkBorder/40">
+                            <span class="text-[10px] tracking-wider uppercase font-semibold text-accentViolet">${item.category || 'General'}</span>
+                            <button onclick="sellOne('${item.id}')" ${remaining <= 0 ? 'disabled' : ''} 
+                                class="px-4 py-1.5 rounded-xl bg-accentViolet/10 hover:bg-accentViolet/25 text-accentViolet text-xs font-bold transition-all disabled:opacity-30 disabled:pointer-events-none">
+                                <i class="fa-solid fa-cart-shopping mr-1"></i> Sell Piece
+                            </button>
+                        </div>
+                    `;
+                    listContainer.appendChild(card);
+                });
+            }
+        }
+
+        function handleItemInsert(event) {
+            event.preventDefault();
+            const name = document.getElementById("item-name").value.trim();
+            const details = document.getElementById("item-details").value.trim();
+            const rate = document.getElementById("item-rate").value.trim();
+            const stock = parseInt(document.getElementById("item-stock").value);
+            const sold = parseInt(document.getElementById("item-sold").value);
+
+            if (sold > stock) {
+                alert("Sold pieces cannot exceed the available stock quantity.");
+                return;
+            }
+
+            const newItem = {
+                id: Date.now().toString(),
+                name,
+                details,
+                rate,
+                stock,
+                sold,
+                category: selectedCategory || 'Tech',
+                priority: selectedPriority || 'Medium'
+            };
+
+            workspaceItems.unshift(newItem);
+            saveWorkspaceData();
+            updateMetrics();
+            renderList();
+            
+            pushNotification('Cache Created', `Product '${name}' registered successfully under the Category Association ${selectedCategory || 'Tech'}.`);
+            
+            // Check critical threshold on creation
+            const remaining = stock - sold;
+            if (remaining <= preferences.threshold && remaining > 0) {
+                pushNotification('Low Stock Warning', `Product '${name}' is low on pieces. Only ${remaining} pieces remaining!`);
+            } else if (remaining === 0) {
+                pushNotification('Stock Empty Warning', `Product '${name}' is completely sold out!`);
+            }
+
+            closeModal();
+        }
+
+        function sellOne(id) {
+            const item = workspaceItems.find(i => i.id === id);
+            if (item && item.sold < item.stock) {
+                item.sold += 1;
+                saveWorkspaceData();
+                renderList();
+
+                const remaining = item.stock - item.sold;
+                if (remaining === preferences.threshold) {
+                    pushNotification('Low Stock Warning', `Product '${item.name}' has reached low threshold status. Only ${remaining} remaining!`);
+                } else if (remaining === 0) {
+                    pushNotification('Item Sold Out', `Product '${item.name}' is completely depleted of available inventory.`);
+                }
+            }
+        }
+
+        function deleteItem(id) {
+            const item = workspaceItems.find(i => i.id === id);
+            if (item) {
+                workspaceItems = workspaceItems.filter(i => i.id !== id);
+                saveWorkspaceData();
+                updateMetrics();
+                renderList();
+                pushNotification('Cache Deleted', `Item identification registry '${item.name}' cleared from main storage.`);
+            }
+        }
+
+        function openModal() {
+            document.getElementById("item-form").reset();
+            setCategory('Tech');
+            setPriority('Medium');
+            document.getElementById("modal-overlay").classList.remove("hidden");
+        }
+
+        function closeModal() {
+            document.getElementById("modal-overlay").classList.add("hidden");
+        }
+
+        function clearAllData() {
+            if (confirm("Are you sure you want to clear your current workspace?")) {
+                workspaceItems = [];
+                saveWorkspaceData();
+                updateMetrics();
+                renderList();
+                pushNotification('Cache Reset Actioned', `Complete operational workspace wiped cleanly.`);
+            }
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>  
